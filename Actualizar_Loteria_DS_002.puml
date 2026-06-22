@@ -1,0 +1,63 @@
+@startuml Secuencia_Actualizar_Numero_Loteria
+title Diagrama de Secuencia — CU-002: Actualizar Número de Lotería
+
+actor "Administrador" as Admin
+participant "UI Lotería" as UI
+participant "LoteriaController" as Ctrl
+participant "ValidacionService" as ValSvc
+participant "LoteriaRepository" as Repo
+participant "AuditoriaService" as Aud
+database "Base de Datos" as DB
+
+== Flujo básico: Actualización exitosa ==
+
+Admin -> UI : selecciona "Editar"
+UI -> Ctrl : GET /loterias/{id}/editar
+Ctrl -> Repo : buscarPorId(id)
+Repo -> DB : SELECT * FROM loterias WHERE id=?
+DB --> Repo : datosLoteria
+Repo --> Ctrl : loteria
+Ctrl -> UI : renderFormularioEdicion()
+UI --> Admin : muestra formulario
+
+Admin -> UI : modifica datos y guarda
+UI -> Ctrl : POST /loterias/{id}/editar
+
+activate Ctrl
+
+Ctrl -> ValSvc : validarCampos(datos)
+
+alt FA-1: Campos vacíos
+ValSvc --> Ctrl : {valido}
+Ctrl -> UI : mostrarErrores()
+UI --> Admin : resalta campos
+
+else Datos válidos
+ValSvc --> Ctrl : {valido}
+
+Ctrl -> Repo : existeNumero(numero,id)
+Repo -> DB : SELECT ...
+DB --> Repo : resultado
+Repo --> Ctrl : duplicado(true/false)
+
+alt FA-2: Número duplicado
+    Ctrl -> UI : mostrarMensajeDuplicado()
+    UI --> Admin : "El número ya existe"
+
+else Actualización exitosa
+    Ctrl -> Aud : obtenerContextoAuditoria()
+    Aud --> Ctrl : datosAuditoria
+
+    Ctrl -> Repo : actualizar(datos)
+    Repo -> DB : UPDATE loterias ...
+    DB --> Repo : actualizado
+    Repo --> Ctrl : ok
+
+    Ctrl -> UI : mostrarConfirmacion()
+    UI --> Admin : "Número actualizado exitosamente"
+end
+
+end
+
+deactivate Ctrl
+@enduml

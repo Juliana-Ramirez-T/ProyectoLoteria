@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmar eliminación{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-card">
+        <h1>Eliminar número de lotería</h1>
+        <p>Estás a punto de eliminar el número de lotería <strong>{{ numero_loteria.numero }}</strong>.</p>
+        <div class="info-box">
+            <p><strong>Información del registro:</strong></p>
+            <ul>
+                <li><strong>Número:</strong> {{ numero_loteria.numero }}</li>
+                <li><strong>Fecha del sorteo:</strong> {{ numero_loteria.fecha_sorteo|date:"d/m/Y" }}</li>
+                <li><strong>Estado:</strong> {{ numero_loteria.get_estado_display }}</li>
+                <li><strong>Premio:</strong> {{ numero_loteria.premio|default:"—" }}</li>
+                <li><strong>Creado por:</strong> {{ numero_loteria.creado_por.get_full_name|default:numero_loteria.creado_por }}</li>
+                <li><strong>Fecha de creación:</strong> {{ numero_loteria.fecha_creacion|date:"d/m/Y H:i" }}</li>
+            </ul>
+        </div>
+
+        <form method="post" class="form-actions">
+            {% csrf_token %}
+            <button type="submit" class="button button-danger">Confirmar eliminación</button>
+            <a href="{% url 'app_loteria:listar_numeros_loteria' %}" class="button button-secondary">Cancelar</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

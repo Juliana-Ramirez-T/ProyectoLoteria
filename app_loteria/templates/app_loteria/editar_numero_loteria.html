@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Editar Número de Lotería{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-card">
+        <h1>Editar Número de Lotería</h1>
+        <p>Modifica la información del número de lotería <strong>{{ numero_loteria.numero }}</strong>.</p>
+
+        <form method="post" class="form-card">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form.visible_fields %}
+                    <div class="field-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required">*</span>{% endif %}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <p class="field-help">{{ field.help_text }}</p>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="info-box">
+                <p><strong>Información de Auditoría:</strong></p>
+                <ul>
+                    <li><strong>Creado por:</strong> {{ numero_loteria.creado_por.get_full_name|default:numero_loteria.creado_por }}</li>
+                    <li><strong>Fecha de creación:</strong> {{ numero_loteria.fecha_creacion|date:"d/m/Y H:i" }}</li>
+                    {% if numero_loteria.modificado_por %}
+                        <li><strong>Modificado por:</strong> {{ numero_loteria.modificado_por.get_full_name|default:numero_loteria.modificado_por }}</li>
+                        <li><strong>Fecha de modificación:</strong> {{ numero_loteria.fecha_modificacion|date:"d/m/Y H:i" }}</li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="button button-primary">Guardar Cambios</button>
+                <a href="{% url 'app_loteria:listar_numeros_loteria' %}" class="button button-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,86 @@
+@startuml Secuencia_Registrar_Numero_Loteria
+title Diagrama de Secuencia — CU-001: Registrar Número de Lotería
+
+skinparam backgroundColor transparent
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+skinparam participant {
+BackgroundColor #E6F1FB
+BorderColor #185FA5
+FontColor #042C53
+}
+
+skinparam actor {
+BackgroundColor #EEEDFE
+BorderColor #3C3489
+FontColor #26215C
+}
+
+actor "Administrador" as Admin
+participant "UI Registro\nLotería" as UI
+participant "LoteriaController" as Ctrl
+participant "ValidacionService" as ValSvc
+participant "LoteriaRepository" as Repo
+participant "AuditoriaService" as Aud
+database "Base de Datos" as DB
+
+== Flujo básico: Registro exitoso ==
+
+Admin -> UI : accede a "Registrar Número de Lotería"
+UI -> Ctrl : GET /loterias/nuevo
+Ctrl -> UI : renderFormularioRegistro()
+UI --> Admin : despliega formulario vacío
+
+Admin -> UI : ingresa datos y selecciona "Guardar"
+UI -> Ctrl : POST /loterias {numero, fechaSorteo,\npremio, estado}
+
+activate Ctrl
+
+Ctrl -> ValSvc : validarCamposObligatorios(datosLoteria)
+activate ValSvc
+
+alt FA-1: Campos obligatorios vacíos
+ValSvc --> Ctrl : {valido, campos:[camposFaltantes]}
+deactivate ValSvc
+Ctrl -> UI : mostrarErroresValidacion()
+UI --> Admin : resalta campos requeridos
+
+else Campos completos
+ValSvc --> Ctrl : {valido}
+deactivate ValSvc
+
+Ctrl -> Repo : existeNumero(numero)
+activate Repo
+Repo -> DB : SELECT * FROM loterias WHERE numero = ?
+DB --> Repo : resultado consulta
+Repo --> Ctrl : numeroEncontrado(true/false)
+deactivate Repo
+
+alt FA-2: Número ya registrado
+    Ctrl -> UI : mostrarMensajeDuplicado()
+    UI --> Admin : "El número de lotería ya se encuentra registrado"
+
+else Número no existe
+    Ctrl -> Aud : obtenerContextoAuditoria()
+    activate Aud
+    Aud --> Ctrl : {usuarioActual, fechaHoraActual}
+    deactivate Aud
+
+    Ctrl -> Repo : guardar(loteriaDTO, auditoria)
+    activate Repo
+    Repo -> DB : INSERT INTO loterias(...)
+    DB --> Repo : loteriaId generado
+    Repo --> Ctrl : loteria persistida
+    deactivate Repo
+
+    Ctrl -> UI : mostrarConfirmacion(loteriaId)
+    UI --> Admin : "Número de lotería registrado exitosamente"
+end
+
+end
+
+deactivate Ctrl
+@enduml

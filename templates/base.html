@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Lotería{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'index' %}">Sistema de Lotería</a>
+            <nav class="site-nav">
+                <a href="{% url 'index' %}">Inicio</a>
+                <a href="{% url 'app_loteria:listar_numeros_loteria' %}">Listar números</a>
+                <a href="{% url 'app_loteria:registrar_numero_loteria' %}">Registrar número</a>
+                <a href="/admin/">Administración</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if messages %}
+            <section class="messages">
+                {% for message in messages %}
+                    <div class="message message-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </section>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>© {% now "Y" %} Sistema de Lotería. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+</body>
+</html>

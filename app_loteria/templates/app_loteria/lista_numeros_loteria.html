@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Listar Números de Lotería{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-header">
+        <h1>Números de Lotería Registrados</h1>
+        <a href="{% url 'app_loteria:registrar_numero_loteria' %}" class="button button-primary">Registrar nuevo número</a>
+    </div>
+
+    {% if numeros %}
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Fecha del Sorteo</th>
+                        <th>Estado</th>
+                        <th>Premio</th>
+                        <th>Creado por</th>
+                        <th>Fecha de Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for numero in numeros %}
+                        <tr>
+                            <td><strong>{{ numero.numero }}</strong></td>
+                            <td>{{ numero.fecha_sorteo|date:"d/m/Y" }}</td>
+                            <td>
+                                <span class="badge badge-{{ numero.estado }}">
+                                    {{ numero.get_estado_display }}
+                                </span>
+                            </td>
+                            <td>{{ numero.premio|default:"—" }}</td>
+                            <td>{{ numero.creado_por.get_full_name|default:numero.creado_por }}</td>
+                            <td>{{ numero.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                            <td class="action-cell">
+                                <a href="{% url 'app_loteria:editar_numero_loteria' numero.id %}" class="button button-small button-secondary">Editar</a>
+                                <a href="{% url 'app_loteria:eliminar_numero_loteria' numero.id %}" class="button button-small button-danger">Eliminar</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No hay números de lotería registrados.</p>
+            <a href="{% url 'app_loteria:registrar_numero_loteria' %}" class="button button-primary">Registrar el primer número</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

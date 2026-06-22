@@ -1,0 +1,29 @@
+@startuml Secuencia_Listar_Numeros_Loteria
+title Diagrama de Secuencia — CU-004: Listar Números de Lotería
+
+actor "Administrador" as Admin
+participant "UI Lotería" as UI
+participant "LoteriaController" as Ctrl
+participant "LoteriaRepository" as Repo
+database "Base de Datos" as DB
+
+== Flujo básico: Consulta exitosa ==
+
+Admin -> UI : accede a "Listar Números de Lotería"
+UI -> Ctrl : GET /loterias
+
+Ctrl -> Repo : obtenerTodos()
+Repo -> DB : SELECT * FROM loterias
+DB --> Repo : listaLoterias
+Repo --> Ctrl : listaLoterias
+
+alt FA-1: No existen registros
+Ctrl -> UI : mostrarMensajeSinRegistros()
+UI --> Admin : "No existen números de lotería registrados"
+
+else Existen registros
+Ctrl -> UI : mostrarListado(listaLoterias)
+UI --> Admin : despliega la tabla de registros
+end
+
+@enduml

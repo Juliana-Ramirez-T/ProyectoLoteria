@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrar Número de Lotería{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="section-card">
+        <h1>Registrar Número de Lotería</h1>
+        <p>Completa el formulario para registrar un nuevo número de lotería en el sistema.</p>
+
+        <form method="post" class="form-card">
+            {% csrf_token %}
+            <div class="form-grid">
+                {% for field in form.visible_fields %}
+                    <div class="field-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required">*</span>{% endif %}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <p class="field-help">{{ field.help_text }}</p>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <p class="field-error">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <button type="submit" class="button button-primary">Guardar</button>
+                <a href="{% url 'index' %}" class="button button-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

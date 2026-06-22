@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Sistema de Lotería{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Bienvenido al sistema de registro de lotería</h1>
+    <p>Administra los números de lotería, registra nuevas entradas y consulta el estado.</p>
+    <div class="hero-links">
+        <a class="button button-primary" href="{% url 'app_loteria:registrar_numero_loteria' %}">Registrar número de lotería</a>
+        <a class="button button-secondary" href="{% url 'app_loteria:listar_numeros_loteria' %}">Ver números registrados</a>
+    </div>
+</section>
+
+<section class="features">
+    <article class="feature-card">
+        <h2>Registrar número</h2>
+        <p>Ingresa un nuevo número de lotería con su fecha de sorteo, estado y premio.</p>
+        <a href="{% url 'app_loteria:registrar_numero_loteria' %}" class="button-link">Ir a registro →</a>
+    </article>
+    <article class="feature-card">
+        <h2>Actualizar número</h2>
+        <p>Edita números de lotería existentes modificando su información y registrando los cambios.</p>
+        <a href="{% url 'app_loteria:listar_numeros_loteria' %}" class="button-link">Ver números →</a>
+    </article>
+    <article class="feature-card">
+        <h2>Panel administrativo</h2>
+        <p>Accede a la administración completa del sistema con auditoría integrada.</p>
+        <a href="/admin/" class="button-link">Ir a administración →</a>
+    </article>
+</section>
+{% endblock %}

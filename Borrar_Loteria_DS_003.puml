@@ -1,0 +1,38 @@
+@startuml Secuencia_Borrar_Numero_Loteria
+title Diagrama de Secuencia — CU-003: Borrar Número de Lotería
+
+actor "Administrador" as Admin
+participant "UI Lotería" as UI
+participant "LoteriaController" as Ctrl
+participant "LoteriaRepository" as Repo
+participant "AuditoriaService" as Aud
+database "Base de Datos" as DB
+
+== Flujo básico: Eliminación exitosa ==
+
+Admin -> UI : selecciona "Eliminar"
+UI -> Ctrl : GET /loterias/{id}/eliminar
+
+Ctrl -> Repo : buscarPorId(id)
+Repo -> DB : SELECT ...
+DB --> Repo : loteria
+Repo --> Ctrl : loteria
+
+Ctrl -> UI : mostrarConfirmacion()
+UI --> Admin : solicita confirmación
+
+Admin -> UI : confirmar eliminación
+UI -> Ctrl : POST /loterias/{id}/eliminar
+
+Ctrl -> Aud : obtenerContextoAuditoria()
+Aud --> Ctrl : datosAuditoria
+
+Ctrl -> Repo : eliminar(id)
+Repo -> DB : DELETE FROM loterias WHERE id=?
+DB --> Repo : eliminado
+Repo --> Ctrl : ok
+
+Ctrl -> UI : mostrarConfirmacion()
+UI --> Admin : "Número eliminado exitosamente"
+
+@enduml
